@@ -7,11 +7,12 @@ public class AstStmtIf extends AstStmt
 {
 	public AstExp cond;
 	public AstStmtList body;
+	public AstStmtList elsebody;
 
 	/*******************/
 	/*  CONSTRUCTOR(S) */
 	/*******************/
-	public AstStmtIf(AstExp cond, AstStmtList body)
+	public AstStmtIf(AstExp cond, AstStmtList body, AstStmtList elsebody)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -20,6 +21,7 @@ public class AstStmtIf extends AstStmt
 
 		this.cond = cond;
 		this.body = body;
+		this.elsebody = elsebody; 
 	}
 
 	/****************************************************/
@@ -37,6 +39,7 @@ public class AstStmtIf extends AstStmt
 		/**************************************/
 		if (cond != null) cond.printMe();
 		if (body != null) body.printMe();
+		if (elsebody != null) elsebody.printMe();
 
 		/***************************************/
 		/* PRINT Node to AST GRAPHVIZ DOT file */
@@ -76,6 +79,8 @@ public class AstStmtIf extends AstStmt
 		/* [3] End Scope */
 		/*****************/
 		SymbolTable.getInstance().endScope();
+
+		//check else scope if he is not null
 
 		/***************************************************/
 		/* [4] Return value is irrelevant for if statement */

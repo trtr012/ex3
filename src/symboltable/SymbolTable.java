@@ -256,9 +256,11 @@ public class SymbolTable
 			/*************************************/
 			/* [2] How should we handle void ??? */
 			/*************************************/
+			instance.enter("void",   TypeInt.getInstance()); //allready reseved word lexer parse as type void and not id
+			instance.enter("array", TypeString.getInstance()); //declare also type array also reseved word
 
 			/***************************************/
-			/* [3] Enter library function PrintInt */
+			/* [3] Enter library function PrintInt and print string */
 			/***************************************/
 			instance.enter(
 				"PrintInt",
@@ -267,6 +269,15 @@ public class SymbolTable
 					"PrintInt",
 					new TypeList(
 						TypeInt.getInstance(),
+						null)));
+
+			instance.enter(
+				"PrintString",
+				new TypeFunction(
+					TypeVoid.getInstance(),
+					"PrintString",
+					new TypeList(
+						TypeString.getInstance(),
 						null)));
 			
 		}

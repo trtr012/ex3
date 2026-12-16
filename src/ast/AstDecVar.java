@@ -11,11 +11,12 @@ public class AstDecVar extends AstDec
 	public String type;
 	public String name;
 	public AstExp initialValue;
+	public int has_minus;//if var started as -var and not as a binop
 	
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
-	public AstDecVar(String type, String name, AstExp initialValue)
+	public AstDecVar(String type, String name, AstExp initialValue,int has_minus)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -25,6 +26,7 @@ public class AstDecVar extends AstDec
 		this.type = type;
 		this.name = name;
 		this.initialValue = initialValue;
+		this.has_minus = has_minus;
 	}
 
 	/************************************************************/
@@ -57,7 +59,7 @@ public class AstDecVar extends AstDec
 			
 	}
 
-	public Type semantMe()
+	public Type semantMe()//add check if has minus has to be type int
 	{
 		Type t;
 	

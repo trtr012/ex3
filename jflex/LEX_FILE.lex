@@ -5,15 +5,15 @@
 /*************/
 /* USER CODE */
 /*************/
-   
+
 import java_cup.runtime.*;
 
 /******************************/
 /* DOLLAR DOLLAR - DON'T TOUCH! */
 /******************************/
-      
+
 %%
-   
+
 /************************************/
 /* OPTIONS AND DECLARATIONS SECTION */
 /************************************/
@@ -30,7 +30,7 @@ import java_cup.runtime.*;
 /********************************************************************/
 %line
 %column
-    
+
 /*******************************************************************************/
 /* Note that this has to be the EXACT same name of the class the CUP generates */
 /*******************************************************************************/
@@ -40,7 +40,7 @@ import java_cup.runtime.*;
 /* CUP compatibility mode interfaces with a CUP generated parser. */
 /******************************************************************/
 %cup
-   
+
 /****************/
 /* DECLARATIONS */
 /****************/
@@ -60,23 +60,29 @@ import java_cup.runtime.*;
 	/*******************************************/
 	/* Enable line number extraction from main */
 	/*******************************************/
-	public int getLine()    { return yyline + 1; }
+	public int getLine() { return yyline + 1; } 
 
 	/**********************************************/
 	/* Enable token position extraction from main */
 	/**********************************************/
-	public int getTokenStartPosition() { return yycolumn + 1; }
+	public int getTokenStartPosition() { return yycolumn + 1; } 
 %}
 
 /***********************/
 /* MACRO DECLARATIONS */
 /***********************/
 LineTerminator	= \r|\n|\r\n
-WhiteSpace		= {LineTerminator} | [ \t\f]
-INTEGER			= 0 | [1-9][0-9]*
-ID				= [a-zA-Z]+
-STRING			= \"[a-z|A-Z]*\"
-   
+WhiteSpace		= {LineTerminator} | [ \t]
+INTEGER			= 0 | ([1-9][0-9]*)
+LEADING_0 		= 0[0-9]+
+STRING          = \"[a-zA-Z]*\"
+ID				= [a-zA-Z][a-zA-Z0-9]*
+FIGURE_2		= ({WhiteSpace} | [a-zA-Z0-9] | \( | \) | \[ | \] | \{ | \} | \? | \! | \+ | - | \* | \/ | \. | ;) 
+ANY 			= [^]
+
+%state TYPE_1
+%state TYPE_2
+
 /******************************/
 /* DOLLAR DOLLAR - DON'T TOUCH! */
 /******************************/
@@ -86,7 +92,7 @@ STRING			= \"[a-z|A-Z]*\"
 /************************************************************/
 /* LEXER matches regular expressions to actions (Java code) */
 /************************************************************/
-   
+
 /**************************************************************/
 /* YYINITIAL is the state at which the lexer begins scanning. */
 /* So these regular expressions will only be matched if the   */
@@ -95,17 +101,15 @@ STRING			= \"[a-z|A-Z]*\"
 
 <YYINITIAL> {
 
-"if"				{ return symbol(TokenNames.IF);}
-"="					{ return symbol(TokenNames.EQ);}
-"<"					{ return symbol(TokenNames.LT);}
-"."					{ return symbol(TokenNames.DOT);}
 "+"					{ return symbol(TokenNames.PLUS);}
 "-"					{ return symbol(TokenNames.MINUS);}
-"class"				{ return symbol(TokenNames.CLASS);}
-"return"			{ return symbol(TokenNames.RETURN);}
 "*"					{ return symbol(TokenNames.TIMES);}
 "/"					{ return symbol(TokenNames.DIVIDE);}
-":="				{ return symbol(TokenNames.ASSIGN);}
+"="					{ return symbol(TokenNames.EQ);}
+"<"					{ return symbol(TokenNames.LT);}
+">"					{ return symbol(TokenNames.GT);}
+"and"				{ return symbol(TokenNames.AND);}
+"or"				{ return symbol(TokenNames.OR);}
 "("					{ return symbol(TokenNames.LPAREN);}
 ")"					{ return symbol(TokenNames.RPAREN);}
 "["					{ return symbol(TokenNames.LBRACK);}
@@ -113,11 +117,59 @@ STRING			= \"[a-z|A-Z]*\"
 "{"					{ return symbol(TokenNames.LBRACE);}
 "}"					{ return symbol(TokenNames.RBRACE);}
 ","					{ return symbol(TokenNames.COMMA);}
+"."					{ return symbol(TokenNames.DOT);}
 ";"					{ return symbol(TokenNames.SEMICOLON);}
+":="				{ return symbol(TokenNames.ASSIGN);}
+"array"				{ return symbol(TokenNames.ARRAY);}
+"class"				{ return symbol(TokenNames.CLASS);}
+"extends"			{ return symbol(TokenNames.EXTENDS);}
+"new"				{ return symbol(TokenNames.NEW);}
+"nil"				{ return symbol(TokenNames.NIL);}
+"if"				{ return symbol(TokenNames.IF);}
+"else"				{ return symbol(TokenNames.ELSE);}
+"while"				{ return symbol(TokenNames.WHILE);}
+"return"			{ return symbol(TokenNames.RETURN);}
+"int"				{ return symbol(TokenNames.TYPE_INT);}
+"string"			{ return symbol(TokenNames.TYPE_STRING);}
+"void"				{ return symbol(TokenNames.TYPE_VOID);}
+
+"//"                { yybegin(TYPE_1); }
+"/*"                { yybegin(TYPE_2); }
+
+{INTEGER}           {
+                      // Any value longer than five digits is too big for L.
+                      // Check length before conversion to prevent overflow.
+                      String digits = yytext();
+                      if (digits.length() > 5)
+                          return symbol(TokenNames.ERR);
+                      int value = Integer.parseInt(digits);
+                      if (value > 32767)
+                          return symbol(TokenNames.ERR);
+                      return symbol(TokenNames.INT, value);
+                    }
+					
+{LEADING_0}         { return symbol(TokenNames.ERR); }
 {ID}				{ return symbol(TokenNames.ID, yytext());}
-{INTEGER}			{ return symbol(TokenNames.INT, Integer.valueOf(yytext()));}
-{STRING}			{ return symbol(TokenNames.STRING, yytext());}
+{STRING}            { return symbol(TokenNames.STRING, yytext());}
 {WhiteSpace}		{ /* just skip what was found, do nothing */ }
-{LineTerminator}	{ /* just skip what was found, do nothing */ }
+
 <<EOF>>				{ return symbol(TokenNames.EOF);}
+{ANY}               { return symbol(TokenNames.ERR); }
 }
+
+<TYPE_1> {
+{LineTerminator}    { yybegin(YYINITIAL); }
+{FIGURE_2}			{ }
+
+<<EOF>> 			{ return symbol(TokenNames.ERR); }
+{ANY}               { return symbol(TokenNames.ERR); }
+}
+
+<TYPE_2> {
+{FIGURE_2}			{ }
+"*/"                { yybegin(YYINITIAL); }
+
+<<EOF>> 			{ return symbol(TokenNames.ERR); }
+{ANY}               { return symbol(TokenNames.ERR); }
+}
+

@@ -9,6 +9,7 @@ public class AstDecClass extends AstDec
 	/* NAME */
 	/********/
 	public String name;
+	public String father;
 
 	/****************/
 	/* DATA MEMBERS */
@@ -18,7 +19,7 @@ public class AstDecClass extends AstDec
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
-	public AstDecClass(String name, AstTypeNameList dataMembers)
+	public AstDecClass(String name,String father, AstTypeNameList dataMembers)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -26,6 +27,7 @@ public class AstDecClass extends AstDec
 		serialNumber = AstNodeSerialNumber.getFresh();
 	
 		this.name = name;
+		this.father = father;
 		this.dataMembers = dataMembers;
 	}
 

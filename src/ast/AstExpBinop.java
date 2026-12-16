@@ -43,7 +43,14 @@ public class AstExpBinop extends AstExp
 		/*********************************/
 		if (op == 0) {sop = "+";}
 		if (op == 1) {sop = "-";}
-		if (op == 3) {sop = "=";}
+		if (op == 2) {sop = "*";}
+		if (op == 3) {sop = "/";}
+		if (op == 4) {sop = "<";}
+		if (op == 5) {sop = ">";}
+		if (op == 6) {sop = "=";}
+		if (op == 7) {sop = "AND";}
+		if (op == 8) {sop = "OR";}
+
 
 		/**********************************/
 		/* AST NODE TYPE = AST BINOP EXP */
@@ -83,6 +90,11 @@ public class AstExpBinop extends AstExp
 		{
 			return TypeInt.getInstance();
 		}
+		if (op == 0 && (t1 == TypeString.getInstance()) && (t2 == TypeString.getInstance()))
+		{
+			return TypeString.getInstance();
+		}
+
 		System.exit(0);
 		return null;
 	}

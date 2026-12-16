@@ -9,11 +9,12 @@ public class AstStmtAssign extends AstStmt
 	/***************/
 	public AstExpVar var;
 	public AstExp exp;
+	int has_minus;
 
 	/*******************/
 	/*  CONSTRUCTOR(S) */
 	/*******************/
-	public AstStmtAssign(AstExpVar var, AstExp exp)
+	public AstStmtAssign(AstExpVar var, AstExp exp,int has_minus)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -30,6 +31,7 @@ public class AstStmtAssign extends AstStmt
 		/*******************************/
 		this.var = var;
 		this.exp = exp;
+		this.has_minus = has_minus;
 	}
 
 	/*********************************************************/
@@ -62,7 +64,7 @@ public class AstStmtAssign extends AstStmt
 		AstGraphviz.getInstance().logEdge(serialNumber,exp.serialNumber);
 	}
 
-	public Type semantMe()
+	public Type semantMe()//check minus sighn before asssign
 	{
 		Type t1 = null;
 		Type t2 = null;
