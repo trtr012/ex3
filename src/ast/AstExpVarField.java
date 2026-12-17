@@ -65,8 +65,7 @@ public class AstExpVarField extends AstExpVar
 		/*********************************/
 		if (t.isClass() == false)
 		{
-			System.out.format(">> ERROR [%d:%d] access %s field of a non-class variable\n",6,6,fieldName);
-			System.exit(0);
+			int a = 1;
 		}
 		else
 		{
@@ -87,8 +86,8 @@ public class AstExpVarField extends AstExpVar
 		/*********************************************/
 		/* [4] fieldName does not exist in class var */
 		/*********************************************/
-		System.out.format(">> ERROR [%d:%d] field %s does not exist in class\n",6,6,fieldName);							
-		System.exit(0);
+
+
 		return null;
 	}
 }

@@ -14,12 +14,12 @@ public class AstDecClass extends AstDec
 	/****************/
 	/* DATA MEMBERS */
 	/****************/
-	public AstTypeNameList dataMembers;
+	public AstDecList dataMembers;
 	
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
-	public AstDecClass(String name,String father, AstTypeNameList dataMembers)
+	public AstDecClass(String name,String father, AstDecList dataMembers)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */

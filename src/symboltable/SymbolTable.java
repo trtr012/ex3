@@ -7,10 +7,6 @@ package symboltable;
 /* GENERAL IMPORTS */
 /*******************/
 import java.io.PrintWriter;
-
-/*******************/
-/* PROJECT IMPORTS */
-/*******************/
 import types.*;
 
 /****************/
@@ -43,14 +39,31 @@ public class SymbolTable
 		return 12;
 	}
 
+	public boolean isInScope(String name)
+	{
+		SymbolTableEntry e;
+		for (e = table[hash(name)]; e != null && e.name.equals("SCOPE-BOUNDARY"); e = e.next)
+		{
+			if (name.equals(e.name))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
 	/****************************************************************************/
 	/* Enter a variable, function, class type or array type to the symbol table */
 	/****************************************************************************/
-	public void enter(String name, Type t)
+	public boolean enter(String name, Type t)//returns 1 on fail
 	{
 		/*************************************************/
 		/* [1] Compute the hash value for this new entry */
 		/*************************************************/
+		if(isInScope(name))
+		{
+			return true;
+		}
+
 		int hashValue = hash(name);
 
 		/******************************************************************************/
@@ -78,6 +91,7 @@ public class SymbolTable
 		/* [6] Print Symbol Table */
 		/**************************/
 		printMe();
+		return false;
 	}
 
 	/***********************************************/
@@ -97,6 +111,22 @@ public class SymbolTable
 		
 		return null;
 	}
+
+	public Type findFuncDec()//only use in return or any place where the stack has to be in stmt of decfunc
+	{
+		/**************************************************************************/
+		/* Pop elements from the symbol table stack until a SCOPE-BOUNDARY is hit */		
+		/**************************************************************************/
+		SymbolTableEntry e = top;
+		while (!e.name.equals("SCOPE-BOUNDARY"))
+		{
+			e = e.next;
+		}
+		e = e.next;//get to the function declaration
+		TypeFunction f = (TypeFunction)e.type;
+		return f.returnType;
+	}
+
 
 	/***************************************************************************/
 	/* begine scope = Enter the <SCOPE-BOUNDARY> element to the data structure */
@@ -128,7 +158,7 @@ public class SymbolTable
 		/**************************************************************************/
 		/* Pop elements from the symbol table stack until a SCOPE-BOUNDARY is hit */		
 		/**************************************************************************/
-		while (top.name != "SCOPE-BOUNDARY")
+		while (!top.name.equals("SCOPE-BOUNDARY"))
 		{
 			table[top.index] = top.next;
 			topIndex = topIndex -1;
@@ -256,8 +286,7 @@ public class SymbolTable
 			/*************************************/
 			/* [2] How should we handle void ??? */
 			/*************************************/
-			instance.enter("void",   TypeInt.getInstance()); //allready reseved word lexer parse as type void and not id
-			instance.enter("array", TypeString.getInstance()); //declare also type array also reseved word
+			instance.enter("void",   TypeVoid.getInstance()); //syntax only recives void func
 
 			/***************************************/
 			/* [3] Enter library function PrintInt and print string */

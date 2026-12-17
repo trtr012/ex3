@@ -1,4 +1,5 @@
 package ast;
+import types.*;
 
 public class AstExpCall extends AstExp
 {
@@ -7,11 +8,13 @@ public class AstExpCall extends AstExp
 	/****************/
 	public String funcName;
 	public AstExpList params;
+	public AstExpVar from_class;
+	public int line;
 
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
-	public AstExpCall(String funcName, AstExpList params)
+	public AstExpCall(String funcName, AstExpList params,AstExpVar from_class,int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -20,6 +23,8 @@ public class AstExpCall extends AstExp
 
 		this.funcName = funcName;
 		this.params = params;
+		this.from_class = from_class;
+		this.line = line;
 	}
 
 	/************************************************/
@@ -48,5 +53,17 @@ public class AstExpCall extends AstExp
 		/* PRINT Edges to AST GRAPHVIZ DOT file */
 		/****************************************/
 		AstGraphviz.getInstance().logEdge(serialNumber,params.serialNumber);
+	}
+
+	public Type semantMe()
+	{
+		Type returnType = null;
+		//check if func declared
+
+		//check if func is type func
+
+		//check that params are valid eg param types equal func types
+
+		return returnType; 
 	}
 }

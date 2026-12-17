@@ -94,8 +94,10 @@ public class AstExpBinop extends AstExp
 		{
 			return TypeString.getInstance();
 		}
+		//add check that if one is classs or array other can be nil
 
-		System.exit(0);
+
+		//turn into throw execption line
 		return null;
 	}
 

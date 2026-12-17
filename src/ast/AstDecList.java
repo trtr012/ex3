@@ -54,7 +54,7 @@ public class AstDecList extends AstNode
 		if (tail != null) AstGraphviz.getInstance().logEdge(serialNumber,tail.serialNumber);
 	}
 
-	public Type semantMe()
+	public TypeList semantMe()
 	{
 		/*************************************/
 		/* RECURSIVELY PRINT HEAD + TAIL ... */

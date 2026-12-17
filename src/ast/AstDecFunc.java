@@ -1,7 +1,7 @@
 package ast;
 
-import types.*;
 import symboltable.*;
+import types.*;
 
 public class AstDecFunc extends AstDec
 {
@@ -12,6 +12,7 @@ public class AstDecFunc extends AstDec
 	public String name;
 	public AstTypeNameList params;
 	public AstStmtList body;
+	public int line;
 	
 	/******************/
 	/* CONSTRUCTOR(S) */
@@ -20,7 +21,8 @@ public class AstDecFunc extends AstDec
 		String returnTypeName,
 		String name,
 		AstTypeNameList params,
-		AstStmtList body)
+		AstStmtList body,
+		int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -31,6 +33,7 @@ public class AstDecFunc extends AstDec
 		this.name = name;
 		this.params = params;
 		this.body = body;
+		this.line = line;
 	}
 
 	/************************************************************/
@@ -75,9 +78,30 @@ public class AstDecFunc extends AstDec
 		returnType = SymbolTable.getInstance().find(returnTypeName);
 		if (returnType == null)
 		{
-			System.out.format(">> ERROR [%d:%d] non existing return type %s\n",6,6,returnType);				
+			throw new IllegalStateException(String.valueOf(line));		
 		}
 	
+		/***************************************************/
+		/* [5] Enter the Function Type to the Symbol Table */
+		/***************************************************/
+		for (AstTypeNameList it = params; it  != null; it = it.tail)//get params list
+		{
+			t = SymbolTable.getInstance().find(it.head.type);
+			if (t == null)
+			{
+				throw new IllegalStateException(String.valueOf(line));				
+			}
+			else
+			{
+				type_list = new TypeList(t,type_list);
+			}
+		}
+
+		if(SymbolTable.getInstance().enter(name,new TypeFunction(returnType,name,type_list)))
+		{
+			throw new IllegalStateException(String.valueOf(line));	
+		}
+
 		/****************************/
 		/* [1] Begin Function Scope */
 		/****************************/
@@ -89,14 +113,9 @@ public class AstDecFunc extends AstDec
 		for (AstTypeNameList it = params; it  != null; it = it.tail)
 		{
 			t = SymbolTable.getInstance().find(it.head.type);
-			if (t == null)
+			if(SymbolTable.getInstance().enter(it.head.name,t))//null check is in step 5 thats before step 2
 			{
-				System.out.format(">> ERROR [%d:%d] non existing type %s\n",2,2,it.head.type);				
-			}
-			else
-			{
-				type_list = new TypeList(t,type_list);
-				SymbolTable.getInstance().enter(it.head.name,t);
+				throw new IllegalStateException(String.valueOf(line));	
 			}
 		}
 
@@ -110,10 +129,7 @@ public class AstDecFunc extends AstDec
 		/*****************/
 		SymbolTable.getInstance().endScope();
 
-		/***************************************************/
-		/* [5] Enter the Function Type to the Symbol Table */
-		/***************************************************/
-		SymbolTable.getInstance().enter(name,new TypeFunction(returnType,name,type_list));
+
 
 		/************************************************************/
 		/* [6] Return value is irrelevant for function declarations */

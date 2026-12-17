@@ -5,6 +5,7 @@ public class AstExpVarSubscript extends AstExpVar
 	public AstExpVar var;
 	public AstExp subscript;
 	
+	
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/

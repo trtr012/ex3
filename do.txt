@@ -2,8 +2,11 @@ arrray
 class
 defined only in global scope
 
+--
 void is only return type for functions
+reserved word so its of cup wouldnt recognise it
 
+--
 class
 new T
 v.f v is class f is defined member
@@ -44,6 +47,19 @@ need to add line for error
 
 
 ARRAY
+ELSE
 
-class can declare functions
-variables can be initialized
+DIDNT DO YET ----------------------------------------------------------------------------------
+
+CLASS PROBLEMS
+assign class type check for father son connection
+class func overloading handling
+ast dec class
+ASTEXPCALL check legitimacy needs class for origin of func
+
+ARRAY PROBLEMS
+reserve type array can only be declared in global scope
+astexpvarsubscript
+is array type func use
+ast dec var handling 
+assign make sure declaring new array returns the right thing

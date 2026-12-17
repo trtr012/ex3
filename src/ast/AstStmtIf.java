@@ -1,18 +1,19 @@
 package ast;
 
-import types.*;
 import symboltable.*;
+import types.*;
 
 public class AstStmtIf extends AstStmt
 {
 	public AstExp cond;
 	public AstStmtList body;
 	public AstStmtList elsebody;
+	public int line;
 
 	/*******************/
 	/*  CONSTRUCTOR(S) */
 	/*******************/
-	public AstStmtIf(AstExp cond, AstStmtList body, AstStmtList elsebody)
+	public AstStmtIf(AstExp cond, AstStmtList body, AstStmtList elsebody,int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -21,7 +22,8 @@ public class AstStmtIf extends AstStmt
 
 		this.cond = cond;
 		this.body = body;
-		this.elsebody = elsebody; 
+		this.elsebody = elsebody;
+		this.line = line; 
 	}
 
 	/****************************************************/
@@ -62,11 +64,11 @@ public class AstStmtIf extends AstStmt
 		/****************************/
 		if (cond.semantMe() != TypeInt.getInstance())
 		{
-			System.out.format(">> ERROR [%d:%d] condition inside IF is not integral\n",2,2);
+			throw new IllegalStateException(String.valueOf(line));
 		}
 		
 		/*************************/
-		/* [1] Begin If Scope */
+		/* [1] Begin If Scope    */
 		/*************************/
 		SymbolTable.getInstance().beginScope();
 
@@ -80,7 +82,23 @@ public class AstStmtIf extends AstStmt
 		/*****************/
 		SymbolTable.getInstance().endScope();
 
-		//check else scope if he is not null
+		if (elsebody != null)
+		{
+			/*************************/
+			/* [1] Begin else Scope  */
+			/*************************/
+			SymbolTable.getInstance().beginScope();
+
+			/***************************/
+			/* [2] Semant Data Members */
+			/***************************/
+			elsebody.semantMe();
+
+			/*****************/
+			/* [3] End Scope */
+			/*****************/
+			SymbolTable.getInstance().endScope();
+		}
 
 		/***************************************************/
 		/* [4] Return value is irrelevant for if statement */

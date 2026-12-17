@@ -16,11 +16,9 @@ public class Main {
                 ast=(AstDecList)new Parser(lexer).parse().value;
 				ast.semantMe();
                 status="OK";
-				
-				//add semantic check
             } catch(Parser.LexicalFailure e) { status="ERROR"; }            //lexical error
               catch(Parser.SyntaxFailure e) { status="ERROR("+e.line+")"; } //syntax error
-			  catch(Exception e) { status="ERROR("+e+")"; }                   //semantical error
+			  catch(IllegalStateException e) { status="ERROR("+e+")"; }     //semantical error
         }
         try(PrintWriter out=new PrintWriter(args[1])) {out.print(status);} 
         if(ast!=null && Boolean.getBoolean("ast.debug")) {

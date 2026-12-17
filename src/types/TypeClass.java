@@ -23,4 +23,6 @@ public class TypeClass extends Type
 		this.father = father;
 		this.dataMembers = dataMembers;
 	}
+
+	public boolean isClass(){ return true;}
 }

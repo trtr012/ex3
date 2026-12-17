@@ -10,11 +10,12 @@ public class AstStmtAssign extends AstStmt
 	public AstExpVar var;
 	public AstExp exp;
 	int has_minus;
+	int line;
 
 	/*******************/
 	/*  CONSTRUCTOR(S) */
 	/*******************/
-	public AstStmtAssign(AstExpVar var, AstExp exp,int has_minus)
+	public AstStmtAssign(AstExpVar var, AstExp exp,int has_minus,int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -32,6 +33,7 @@ public class AstStmtAssign extends AstStmt
 		this.var = var;
 		this.exp = exp;
 		this.has_minus = has_minus;
+		this.line = line;
 	}
 
 	/*********************************************************/
@@ -64,17 +66,25 @@ public class AstStmtAssign extends AstStmt
 		AstGraphviz.getInstance().logEdge(serialNumber,exp.serialNumber);
 	}
 
-	public Type semantMe()//check minus sighn before asssign
+	public Type semantMe()
 	{
 		Type t1 = null;
 		Type t2 = null;
 		
 		if (var != null) t1 = var.semantMe();
+		else throw new IllegalStateException(String.valueOf(line));//cant assign to null
+
 		if (exp != null) t2 = exp.semantMe();
 		
+		if (has_minus == 1 && (t2 == null || !t2.name.equals("int")))//check minus before asssign
+		{
+			throw new IllegalStateException(String.valueOf(line));	
+		}
+
 		if (t1 != t2)
 		{
-			System.out.format(">> ERROR [%d:%d] type mismatch for var := exp\n",6,6);				
+			if(!((t1.isClass() || t1.isArray()) && t2 == null))//even if exp returns a null its still ok
+				throw new IllegalStateException(String.valueOf(line));		
 		}
 		return null;
 	}

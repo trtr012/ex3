@@ -16,11 +16,12 @@ public class AstTypeName extends AstNode
 	/****************/
 	public String type;
 	public String name;
+	public int line;
 	
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
-	public AstTypeName(String type, String name)
+	public AstTypeName(String type, String name,int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -29,6 +30,7 @@ public class AstTypeName extends AstNode
 	
 		this.type = type;
 		this.name = name;
+		this.line = line;
 	}
 
 	/*************************************************/
@@ -57,8 +59,7 @@ public class AstTypeName extends AstNode
 			/**************************/
 			/* ERROR: undeclared type */
 			/**************************/
-			System.exit(0);
-			return null;
+			throw new IllegalStateException(String.valueOf(line));
 		}
 		else
 		{

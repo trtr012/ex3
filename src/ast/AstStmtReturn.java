@@ -1,16 +1,20 @@
 package ast;
 
+import symboltable.SymbolTable;
+import types.*;
+
 public class AstStmtReturn extends AstStmt
 {
 	/****************/
 	/* DATA MEMBERS */
 	/****************/
 	public AstExp exp;
+	public int line;
 
 	/*******************/
 	/*  CONSTRUCTOR(S) */
 	/*******************/
-	public AstStmtReturn(AstExp exp)
+	public AstStmtReturn(AstExp exp,int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -18,6 +22,7 @@ public class AstStmtReturn extends AstStmt
 		serialNumber = AstNodeSerialNumber.getFresh();
 
 		this.exp = exp;
+		this.line = line;
 	}
 
 	/********************************************************/
@@ -47,4 +52,21 @@ public class AstStmtReturn extends AstStmt
 		/****************************************/
 		if (exp != null) AstGraphviz.getInstance().logEdge(serialNumber,exp.serialNumber);
 	}
+
+	public Type semantMe()
+	{
+		Type return_type = SymbolTable.getInstance().findFuncDec();
+
+		if (return_type.name.equals("void"))
+		{
+			if (exp != null)
+				throw new IllegalStateException(String.valueOf(line));
+		}
+		else if (exp == null || return_type != exp.semantMe())
+		{
+			throw new IllegalStateException(String.valueOf(line));
+		}
+		return null;
+	}	
 }
+
