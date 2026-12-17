@@ -1,26 +1,17 @@
 package ast;
+import symboltable.SymbolTable;
 import types.*;
 
 public class AstExpCall extends AstExp
 {
-	/****************/
-	/* DATA MEMBERS */
-	/****************/
 	public String funcName;
 	public AstExpList params;
 	public AstExpVar from_class;
 	public int line;
 
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
 	public AstExpCall(String funcName, AstExpList params,AstExpVar from_class,int line)
 	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
 		serialNumber = AstNodeSerialNumber.getFresh();
-
 		this.funcName = funcName;
 		this.params = params;
 		this.from_class = from_class;
@@ -52,18 +43,56 @@ public class AstExpCall extends AstExp
 		/****************************************/
 		/* PRINT Edges to AST GRAPHVIZ DOT file */
 		/****************************************/
-		AstGraphviz.getInstance().logEdge(serialNumber,params.serialNumber);
+		if (params != null) AstGraphviz.getInstance().logEdge(serialNumber,params.serialNumber);
 	}
 
 	public Type semantMe()
 	{
-		Type returnType = null;
-		//check if func declared
+		SymbolTable symbols = SymbolTable.getInstance();
+		Type functionType;
+		if (from_class != null)//calling a method from a class
+		{
+			Type receiverType = from_class.semantMe();
+			if (!(receiverType instanceof TypeClass))
+			{
+				throw new IllegalStateException(String.valueOf(line));
+			}
+			functionType = symbols.findMember((TypeClass) receiverType, funcName);
+		}
+		else if (symbols.hasActiveClassScope())
+		{
+			functionType = symbols.findInActiveScopes(funcName);
+			if (functionType == null) functionType = symbols.findInClassHierarchy(funcName);
+			if (functionType == null) functionType = symbols.findInGlobal(funcName);
+		}
+		else
+		{
+			functionType = symbols.find(funcName);
+		}
 
-		//check if func is type func
+		if (!(functionType instanceof TypeFunction))
+		{
+			throw new IllegalStateException(String.valueOf(line));
+		}
 
-		//check that params are valid eg param types equal func types
+		// Check that the number and types of parameters match the function signature
+		TypeList expected = ((TypeFunction) functionType).params;
+		AstExpList actual = params;
+		while (expected != null && actual != null)
+		{
+			Type actualType = actual.head == null ? null : actual.head.semantMe();
+			if (!TypeCompatibility.isAssignable(expected.head, actualType))
+			{
+				throw new IllegalStateException(String.valueOf(line));
+			}
+			expected = expected.tail;
+			actual = actual.tail;
+		}
+		if (expected != null || actual != null)
+		{
+			throw new IllegalStateException(String.valueOf(line));
+		}
 
-		return returnType; 
+		return ((TypeFunction) functionType).returnType;
 	}
 }

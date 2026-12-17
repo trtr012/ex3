@@ -22,6 +22,21 @@ public class SymbolTable
 	private SymbolTableEntry[] table = new SymbolTableEntry[hashArraySize];
 	private SymbolTableEntry top;
 	private int topIndex = 0;
+	private ClassScope classScope;
+
+	private static class ClassScope
+	{
+		TypeClass type;
+		SymbolTableEntry boundary;
+		ClassScope previous;
+
+		ClassScope(TypeClass type, SymbolTableEntry boundary, ClassScope previous)
+		{
+			this.type = type;
+			this.boundary = boundary;
+			this.previous = previous;
+		}
+	}
 	
 	/**************************************************************/
 	/* A very primitive hash function for exposition purposes ... */
@@ -42,7 +57,7 @@ public class SymbolTable
 	public boolean isInScope(String name)
 	{
 		SymbolTableEntry e;
-		for (e = table[hash(name)]; e != null && e.name.equals("SCOPE-BOUNDARY"); e = e.next)
+		for (e = top; e != null && !e.name.equals("SCOPE-BOUNDARY"); e = e.prevtop)
 		{
 			if (name.equals(e.name))
 			{
@@ -54,7 +69,17 @@ public class SymbolTable
 	/****************************************************************************/
 	/* Enter a variable, function, class type or array type to the symbol table */
 	/****************************************************************************/
-	public boolean enter(String name, Type t)//returns 1 on fail
+	public boolean enter(String name, Type t)
+	{
+		return enter(name, t, false);
+	}
+
+	public boolean enterType(String name, Type t)
+	{
+		return enter(name, t, true);
+	}
+
+	private boolean enter(String name, Type t, boolean isTypeName)
 	{
 		/*************************************************/
 		/* [1] Compute the hash value for this new entry */
@@ -75,7 +100,7 @@ public class SymbolTable
 		/**************************************************************************/
 		/* [3] Prepare a new symbol table entry with name, type, next and prevtop */
 		/**************************************************************************/
-		SymbolTableEntry e = new SymbolTableEntry(name,t,hashValue,next,top, topIndex++);
+		SymbolTableEntry e = new SymbolTableEntry(name,t,isTypeName,hashValue,next,top, topIndex++);
 
 		/**********************************************/
 		/* [4] Update the top of the symbol table ... */
@@ -112,19 +137,150 @@ public class SymbolTable
 		return null;
 	}
 
-	public Type findFuncDec()//only use in return or any place where the stack has to be in stmt of decfunc
+	private SymbolTableEntry findEntry(String name)
 	{
-		/**************************************************************************/
-		/* Pop elements from the symbol table stack until a SCOPE-BOUNDARY is hit */		
-		/**************************************************************************/
-		SymbolTableEntry e = top;
-		while (!e.name.equals("SCOPE-BOUNDARY"))
+		for (SymbolTableEntry entry = table[hash(name)]; entry != null; entry = entry.next)
 		{
-			e = e.next;
+			if (name.equals(entry.name)) return entry;
 		}
-		e = e.next;//get to the function declaration
-		TypeFunction f = (TypeFunction)e.type;
-		return f.returnType;
+		return null;
+	}
+
+	public Type findValue(String name)
+	{
+		SymbolTableEntry entry = findEntry(name);
+		return entry == null || entry.isTypeName ? null : entry.type;
+	}
+
+	public int countBounds()//count bounds
+	{
+		int bounds = 0;
+		SymbolTableEntry e = top;
+		while (e != null)
+		{
+			if (e.name.equals("SCOPE-BOUNDARY")) bounds++;
+			e = e.prevtop;
+		}
+
+		return bounds;
+	}
+	public SymbolTableEntry getLastGlobalEntry()//get number of bounds and get the first variable who is not in bounds(global)
+	{
+		SymbolTableEntry e = top;
+		int bounds = countBounds();
+
+		while (bounds > 0 && e != null)
+		{
+			if (e.name.equals("SCOPE-BOUNDARY")) bounds--;
+			e = e.prevtop;
+		}
+
+		return e;
+	}
+
+	public Type findInGlobal(String name)
+	{
+		SymbolTableEntry e = getLastGlobalEntry();
+		while (e != null)
+		{
+			if (!e.name.equals("SCOPE-BOUNDARY") && name.equals(e.name))
+			{
+				return e.type;
+			}
+			e = e.prevtop;
+		}
+		return null;
+	}
+
+	public Type findValueInGlobal(String name)
+	{
+		for (SymbolTableEntry entry = getLastGlobalEntry(); entry != null; entry = entry.prevtop)
+		{
+			if (!entry.name.equals("SCOPE-BOUNDARY") && name.equals(entry.name))
+			{
+				return entry.isTypeName ? null : entry.type;
+			}
+		}
+		return null;
+	}
+
+	public Type findFuncDec()
+	{
+		for (SymbolTableEntry e = top; e != null; e = e.prevtop)
+		{
+			if (e.type instanceof TypeFunction)
+			{
+				return ((TypeFunction) e.type).returnType;
+			}
+		}
+		return null;
+	}
+
+	public void beginClassScope(TypeClass type)
+	{
+		beginScope();
+		classScope = new ClassScope(type, top, classScope);
+	}
+
+	public void endClassScope()
+	{
+		if (classScope == null)
+		{
+			throw new IllegalStateException("no active class scope");
+		}
+		ClassScope current = classScope;
+		endScope();
+		classScope = current.previous;
+	}
+
+	public boolean hasActiveClassScope()
+	{
+		return classScope != null;
+	}
+
+	public Type findInActiveScopes(String name)
+	{
+		if (classScope == null) return null;
+		for (SymbolTableEntry e = top; e != null && e != classScope.boundary; e = e.prevtop)
+		{
+			if (!e.name.equals("SCOPE-BOUNDARY") && name.equals(e.name))
+			{
+				return e.type;
+			}
+		}
+		return null;
+	}
+
+	public Type findInClassHierarchy(String name)
+	{
+		if (classScope == null) return null;
+		for (TypeClass current = classScope.type; current != null; current = current.father)
+		{
+			for (TypeClassVarDecList member = current.dataMembers; member != null; member = member.tail)
+			{
+				if (member.head != null && name.equals(member.head.name))
+				{
+					return member.head.t;
+				}
+			}
+		}
+		return null;
+	}
+
+	public Type findMember(TypeClass type, String name)
+	{
+		if (type == null || name == null) return null;
+		for (TypeClass current = type; current != null; current = current.father)
+		{
+			for (TypeClassVarDecList member = current.dataMembers; member != null; member = member.tail)
+			{
+				if (member.head != null && name.equals(member.head.name))
+				{
+					return member.head.t;
+				}
+			}
+		}
+		return null;
 	}
 
 
@@ -280,13 +436,13 @@ public class SymbolTable
 			/*****************************************/
 			/* [1] Enter primitive types int, string */
 			/*****************************************/
-			instance.enter("int",   TypeInt.getInstance());
-			instance.enter("string", TypeString.getInstance());
+			instance.enterType("int",   TypeInt.getInstance());
+			instance.enterType("string", TypeString.getInstance());
 
 			/*************************************/
 			/* [2] How should we handle void ??? */
 			/*************************************/
-			instance.enter("void",   TypeVoid.getInstance()); //syntax only recives void func
+			instance.enterType("void",   TypeVoid.getInstance()); //syntax only recives void func
 
 			/***************************************/
 			/* [3] Enter library function PrintInt and print string */

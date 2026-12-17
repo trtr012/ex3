@@ -2,6 +2,8 @@ package ast;
 import java.util.*;
 import java.io.*;
 
+//the old cup node
+
 public final class Node {
     public enum Kind { PROGRAM, TYPE, VAR_DEC, FUNC_DEC, PARAMS, PARAM, BLOCK, CLASS_DEC, BASE, FIELDS, ARRAY_TYPE, INT, NIL, STRING, BINARY, NEW_OBJECT, NEW_ARRAY, CALL, METHOD_CALL, ARGS, VAR, FIELD, INDEX, ASSIGN, RETURN, IF, WHILE, CALL_STMT }
     public final Kind kind;

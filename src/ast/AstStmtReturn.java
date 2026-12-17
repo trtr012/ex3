@@ -56,17 +56,21 @@ public class AstStmtReturn extends AstStmt
 	public Type semantMe()
 	{
 		Type return_type = SymbolTable.getInstance().findFuncDec();
+		if (return_type == null)
+		{
+			throw new IllegalStateException(String.valueOf(line));
+		}
 
-		if (return_type.name.equals("void"))
+		if (return_type == TypeVoid.getInstance())
 		{
 			if (exp != null)
 				throw new IllegalStateException(String.valueOf(line));
 		}
-		else if (exp == null || return_type != exp.semantMe())
+		else if (exp == null || !TypeCompatibility.isAssignable(return_type, exp.semantMe()))
 		{
 			throw new IllegalStateException(String.valueOf(line));
 		}
-		return null;
+		return return_type;
 	}	
 }
 

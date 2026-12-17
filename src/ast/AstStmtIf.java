@@ -71,16 +71,14 @@ public class AstStmtIf extends AstStmt
 		/* [1] Begin If Scope    */
 		/*************************/
 		SymbolTable.getInstance().beginScope();
-
-		/***************************/
-		/* [2] Semant Data Members */
-		/***************************/
-		body.semantMe();
-
-		/*****************/
-		/* [3] End Scope */
-		/*****************/
-		SymbolTable.getInstance().endScope();
+		try
+		{
+			body.semantMe();
+		}
+		finally
+		{
+			SymbolTable.getInstance().endScope();
+		}
 
 		if (elsebody != null)
 		{
@@ -88,16 +86,14 @@ public class AstStmtIf extends AstStmt
 			/* [1] Begin else Scope  */
 			/*************************/
 			SymbolTable.getInstance().beginScope();
-
-			/***************************/
-			/* [2] Semant Data Members */
-			/***************************/
-			elsebody.semantMe();
-
-			/*****************/
-			/* [3] End Scope */
-			/*****************/
-			SymbolTable.getInstance().endScope();
+			try
+			{
+				elsebody.semantMe();
+			}
+			finally
+			{
+				SymbolTable.getInstance().endScope();
+			}
 		}
 
 		/***************************************************/

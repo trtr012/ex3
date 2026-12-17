@@ -76,15 +76,24 @@ public class AstStmtAssign extends AstStmt
 
 		if (exp != null) t2 = exp.semantMe();
 		
-		if (has_minus == 1 && (t2 == null || !t2.name.equals("int")))//check minus before asssign
+		if (has_minus == 1 && (t2 == null || !"int".equals(t2.name)))//check minus before asssign
 		{
 			throw new IllegalStateException(String.valueOf(line));	
 		}
 
-		if (t1 != t2)
+		if (t2 instanceof TypeArray && ((TypeArray) t2).isAllocation())
 		{
-			if(!((t1.isClass() || t1.isArray()) && t2 == null))//even if exp returns a null its still ok
-				throw new IllegalStateException(String.valueOf(line));		
+			if (!(t1 instanceof TypeArray)
+				|| ((TypeArray) t1).innerType != ((TypeArray) t2).innerType)
+			{
+				throw new IllegalStateException(String.valueOf(line));
+			}
+			return null;
+		}
+
+		if (!TypeCompatibility.isAssignable(t1, t2))
+		{
+			throw new IllegalStateException(String.valueOf(line));
 		}
 		return null;
 	}

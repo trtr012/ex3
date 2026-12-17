@@ -1,16 +1,18 @@
 package ast;
 
 import types.*;
+import symboltable.*;
 
 public class AstExpVarField extends AstExpVar
 {
 	public AstExpVar var;
 	public String fieldName;
-	
+	public int line;
+
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
-	public AstExpVarField(AstExpVar var, String fieldName)
+	public AstExpVarField(AstExpVar var, String fieldName,int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -20,6 +22,7 @@ public class AstExpVarField extends AstExpVar
 		System.out.format("====================== var -> var DOT ID( %s )\n",fieldName);
 		this.var = var;
 		this.fieldName = fieldName;
+		this.line = line;
 	}
 
 	/*************************************************/
@@ -63,31 +66,37 @@ public class AstExpVarField extends AstExpVar
 		/*********************************/
 		/* [2] Make sure type is a class */
 		/*********************************/
-		if (t.isClass() == false)
+		if (!(t instanceof TypeClass))
 		{
-			int a = 1;
+			throw new IllegalStateException(String.valueOf(line));
 		}
 		else
 		{
-			tc = (TypeClass) t;
+			tc = (TypeClass)t;
 		}
 		
 		/************************************/
 		/* [3] Look for fiedlName inside tc */
 		/************************************/
-		for (TypeList it = tc.dataMembers; it != null; it=it.tail)
+		while (tc != null)
 		{
-			if (it.head.name == fieldName)
+			for (TypeClassVarDecList it = tc.dataMembers; it != null; it=it.tail)
 			{
-				return it.head;
+				if (it.head != null && fieldName.equals(it.head.name))
+				{
+					if (it.head.t instanceof TypeFunction)
+					{
+						throw new IllegalStateException(String.valueOf(line));
+					}
+					return it.head.t;
+				}
 			}
+			tc = tc.father;//iterate over parent variables
 		}
-		
 		/*********************************************/
 		/* [4] fieldName does not exist in class var */
 		/*********************************************/
+		throw new IllegalStateException(String.valueOf(line));
 
-
-		return null;
 	}
 }

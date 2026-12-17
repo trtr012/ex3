@@ -5,25 +5,14 @@ import types.*;
 
 public class AstDecVar extends AstDec
 {
-	/****************/
-	/* DATA MEMBERS */
-	/****************/
 	public String type;
-	public String name;
 	public AstExp initialValue;
 	public int has_minus;//if var started as -var and not as a binop
 	public int line;
 	
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
 	public AstDecVar(String type, String name, AstExp initialValue,int has_minus,int line)
 	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
 		serialNumber = AstNodeSerialNumber.getFresh();
-
 		this.type = type;
 		this.name = name;
 		this.initialValue = initialValue;
@@ -61,23 +50,22 @@ public class AstDecVar extends AstDec
 			
 	}
 
-	public Type semantMe()//add check if has minus has to be type int
+	public Type semantMe()
 	{
 		Type t;
 	
 		/****************************/
 		/* [1] Check If Type exists */
 		/****************************/
-		t = SymbolTable.getInstance().find(type);
-		if (t == null)
+		t = SymbolTable.getInstance().findInGlobal(type);
+		if (!TypeCompatibility.isValueType(t))
 		{
 			throw new IllegalStateException(String.valueOf(line));
 		}
-		
 		/**************************************/
 		/* [2] Check That Name does NOT exist */
 		/**************************************/
-		if (SymbolTable.getInstance().find(name) != null)
+		if (SymbolTable.getInstance().isInScope(name))
 		{
 			throw new IllegalStateException(String.valueOf(line));				
 		}
@@ -87,6 +75,28 @@ public class AstDecVar extends AstDec
 		{
 			throw new IllegalStateException(String.valueOf(line));
 		}
+
+		if (initialValue != null)
+		{
+			Type initialType = initialValue.semantMe();
+			if (has_minus == 1 && initialType != TypeInt.getInstance())
+			{
+				throw new IllegalStateException(String.valueOf(line));
+			}
+
+			if (initialType instanceof TypeArray && ((TypeArray) initialType).isAllocation())//array checks
+			{
+				if (!(t instanceof TypeArray)
+					|| ((TypeArray) t).innerType != ((TypeArray) initialType).innerType)
+				{
+					throw new IllegalStateException(String.valueOf(line));
+				}
+			}
+			else if (!TypeCompatibility.isAssignable(t, initialType))
+			{
+				throw new IllegalStateException(String.valueOf(line));
+			}
+		}
 		/************************************************/
 		/* [3] Enter the Identifier to the Symbol Table */
 		/************************************************/
@@ -95,7 +105,7 @@ public class AstDecVar extends AstDec
 		/************************************************************/
 		/* [4] Return value is irrelevant for variable declarations */
 		/************************************************************/
-		return null;		
+		return t;
 	}
 	
 }

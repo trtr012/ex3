@@ -9,14 +9,10 @@ public class AstDecFunc extends AstDec
 	/* DATA MEMBERS */
 	/****************/
 	public String returnTypeName;
-	public String name;
 	public AstTypeNameList params;
 	public AstStmtList body;
 	public int line;
 	
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
 	public AstDecFunc(
 		String returnTypeName,
 		String name,
@@ -24,11 +20,7 @@ public class AstDecFunc extends AstDec
 		AstStmtList body,
 		int line)
 	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
 		serialNumber = AstNodeSerialNumber.getFresh();
-
 		this.returnTypeName = returnTypeName;
 		this.name = name;
 		this.params = params;
@@ -72,31 +64,31 @@ public class AstDecFunc extends AstDec
 		Type returnType = null;
 		TypeList type_list = null;
 
-		/*******************/
-		/* [0] return type */
-		/*******************/
-		returnType = SymbolTable.getInstance().find(returnTypeName);
-		if (returnType == null)
+		//check return type
+		returnType = SymbolTable.getInstance().findInGlobal(returnTypeName);
+		if (returnType != TypeVoid.getInstance() && !TypeCompatibility.isValueType(returnType))
 		{
 			throw new IllegalStateException(String.valueOf(line));		
 		}
 	
-		/***************************************************/
-		/* [5] Enter the Function Type to the Symbol Table */
-		/***************************************************/
-		for (AstTypeNameList it = params; it  != null; it = it.tail)//get params list
+		//check parameter types
+		TypeList typeListTail = null;
+		for (AstTypeNameList it = params; it != null; it = it.tail)
 		{
-			t = SymbolTable.getInstance().find(it.head.type);
-			if (t == null)
+			t = SymbolTable.getInstance().findInGlobal(it.head.type);
+			if (!TypeCompatibility.isValueType(t))
 			{
 				throw new IllegalStateException(String.valueOf(line));				
 			}
 			else
 			{
-				type_list = new TypeList(t,type_list);
+				TypeList parameterType = new TypeList(t, null);
+				if (type_list == null) type_list = parameterType;
+				else typeListTail.tail = parameterType;
+				typeListTail = parameterType;
 			}
 		}
-
+		//insert function type to symbol table
 		if(SymbolTable.getInstance().enter(name,new TypeFunction(returnType,name,type_list)))
 		{
 			throw new IllegalStateException(String.valueOf(line));	
@@ -107,34 +99,37 @@ public class AstDecFunc extends AstDec
 		/****************************/
 		SymbolTable.getInstance().beginScope();
 
-		/***************************/
-		/* [2] Semant Input Params */
-		/***************************/
-		for (AstTypeNameList it = params; it  != null; it = it.tail)
+		try
 		{
-			t = SymbolTable.getInstance().find(it.head.type);
-			if(SymbolTable.getInstance().enter(it.head.name,t))//null check is in step 5 thats before step 2
+			/***************************/
+			/* [2] Semant Input Params */
+			/***************************/
+			for (AstTypeNameList it = params; it != null; it = it.tail)
 			{
-				throw new IllegalStateException(String.valueOf(line));	
+				t = SymbolTable.getInstance().findInGlobal(it.head.type);
+				if (t == null || t == TypeVoid.getInstance()
+					|| SymbolTable.getInstance().enter(it.head.name, t))
+				{
+					throw new IllegalStateException(String.valueOf(line));
+				}
 			}
+
+			/*******************/
+			/* [3] Semant Body */
+			/*******************/
+			body.semantMe();
+		}
+		finally
+		{
+			SymbolTable.getInstance().endScope();
 		}
 
-		/*******************/
-		/* [3] Semant Body */
-		/*******************/
-		body.semantMe();
-
-		/*****************/
-		/* [4] End Scope */
-		/*****************/
-		SymbolTable.getInstance().endScope();
-
 
 
 		/************************************************************/
-		/* [6] Return value is irrelevant for function declarations */
+		/* [6] Return value is irrelevant for function declarations */ //it is for class to have him declared as data member
 		/************************************************************/
-		return null;		
+		return new TypeFunction(returnType,name,type_list);		
 	}
 	
 }

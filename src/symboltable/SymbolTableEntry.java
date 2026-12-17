@@ -27,6 +27,7 @@ public class SymbolTableEntry
 	/* TYPE value ... */
 	/******************/
 	public Type type;
+	public boolean isTypeName;
 
 	/*********************************************/
 	/* prevtop and next symbol table entries ... */
@@ -45,6 +46,7 @@ public class SymbolTableEntry
 	public SymbolTableEntry(
 		String name,
 		Type type,
+		boolean isTypeName,
 		int index,
 		SymbolTableEntry next,
 		SymbolTableEntry prevtop,
@@ -53,6 +55,7 @@ public class SymbolTableEntry
 		this.index = index;
 		this.name = name;
 		this.type = type;
+		this.isTypeName = isTypeName;
 		this.next = next;
 		this.prevtop = prevtop;
 		this.prevtopIndex = prevtopIndex;

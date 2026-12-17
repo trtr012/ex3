@@ -11,4 +11,9 @@ public abstract class AstExp extends AstNode
 	{
 		return null;
 	}
+
+	public Integer constantIntValue()
+	{
+		return null;
+	}
 }

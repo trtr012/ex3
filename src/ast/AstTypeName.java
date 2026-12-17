@@ -53,8 +53,8 @@ public class AstTypeName extends AstNode
 
 	public Type semantMe()
 	{
-		Type t = SymbolTable.getInstance().find(type);
-		if (t == null)
+		Type t = SymbolTable.getInstance().findInGlobal(type);
+		if (!TypeCompatibility.isValueType(t))
 		{
 			/**************************/
 			/* ERROR: undeclared type */
@@ -66,7 +66,10 @@ public class AstTypeName extends AstNode
 			/*******************************************************/
 			/* Enter var with name=name and type=t to symbol table */
 			/*******************************************************/
-			SymbolTable.getInstance().enter(name,t);
+			if (SymbolTable.getInstance().enter(name,t))
+			{
+				throw new IllegalStateException(String.valueOf(line));
+			}
 		}
 
 		/****************************/

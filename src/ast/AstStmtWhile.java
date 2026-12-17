@@ -33,16 +33,14 @@ public class AstStmtWhile extends AstStmt
 		/* [1] Begin while Scope */
 		/*************************/
 		SymbolTable.getInstance().beginScope();
-
-		/***************************/
-		/* [2] Semant Data Members */
-		/***************************/
-		body.semantMe();
-
-		/*****************/
-		/* [3] End Scope */
-		/*****************/
-		SymbolTable.getInstance().endScope();
+		try
+		{
+			body.semantMe();
+		}
+		finally
+		{
+			SymbolTable.getInstance().endScope();
+		}
 
 
 		/******************************************************/

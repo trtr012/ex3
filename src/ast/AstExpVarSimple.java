@@ -9,11 +9,17 @@ public class AstExpVarSimple extends AstExpVar
 	/* simple variable name */
 	/************************/
 	public String name;
+	public int line;
 	
 	/******************/
 	/* CONSTRUCTOR(S) */
 	/******************/
 	public AstExpVarSimple(String name)
+	{
+		this(name, 0);
+	}
+
+	public AstExpVarSimple(String name, int line)
 	{
 		/******************************/
 		/* SET A UNIQUE SERIAL NUMBER */
@@ -22,6 +28,7 @@ public class AstExpVarSimple extends AstExpVar
 
 		System.out.format("====================== var -> ID( %s )\n",name);
 		this.name = name;
+		this.line = line;
 	}
 
 	/**************************************************/
@@ -44,6 +51,23 @@ public class AstExpVarSimple extends AstExpVar
 
 	public Type semantMe()
 	{
-		return SymbolTable.getInstance().find(name);
+		SymbolTable symbols = SymbolTable.getInstance();
+		Type type;
+		if (symbols.hasActiveClassScope())
+		{
+			type = symbols.findInActiveScopes(name);
+			if (type == null) type = symbols.findInClassHierarchy(name);
+			if (type == null) type = symbols.findValueInGlobal(name);
+		}
+		else
+		{
+			type = symbols.findValue(name);
+		}
+
+		if (type == null || type instanceof TypeFunction)
+		{
+			throw new IllegalStateException(String.valueOf(line));
+		}
+		return type;
 	}
 }

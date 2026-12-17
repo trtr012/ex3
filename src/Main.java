@@ -18,7 +18,7 @@ public class Main {
                 status="OK";
             } catch(Parser.LexicalFailure e) { status="ERROR"; }            //lexical error
               catch(Parser.SyntaxFailure e) { status="ERROR("+e.line+")"; } //syntax error
-			  catch(IllegalStateException e) { status="ERROR("+e+")"; }     //semantical error
+			  catch(IllegalStateException e) { status="ERROR("+e.getMessage()+")"; }     //semantical error
         }
         try(PrintWriter out=new PrintWriter(args[1])) {out.print(status);} 
         if(ast!=null && Boolean.getBoolean("ast.debug")) {

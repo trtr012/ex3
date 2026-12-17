@@ -4,22 +4,12 @@ import types.*;
 
 public class AstDecList extends AstNode
 {
-	/****************/
-	/* DATA MEMBERS */
-	/****************/
 	public AstDec head;
 	public AstDecList tail;
 
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
 	public AstDecList(AstDec head, AstDecList tail)
 	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
 		serialNumber = AstNodeSerialNumber.getFresh();
-
 		this.head = head;
 		this.tail = tail;
 	}
@@ -54,14 +44,15 @@ public class AstDecList extends AstNode
 		if (tail != null) AstGraphviz.getInstance().logEdge(serialNumber,tail.serialNumber);
 	}
 
-	public TypeList semantMe()
+	public TypeClassVarDecList semantMe()
 	{
 		/*************************************/
 		/* RECURSIVELY PRINT HEAD + TAIL ... */
 		/*************************************/
-		if (head != null) head.semantMe();
-		if (tail != null) tail.semantMe();
-
-		return null;
+		if (head == null) return new TypeClassVarDecList(null,null);//cant realy happen but will still return desired outcome
+		if (tail != null) 
+			return new TypeClassVarDecList(new TypeClassVarDec(head.semantMe(),head.name),tail.semantMe());
+		else
+			return new TypeClassVarDecList(new TypeClassVarDec(head.semantMe(),head.name),null);
 	}
 }
